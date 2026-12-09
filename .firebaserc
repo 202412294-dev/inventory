@@ -1,0 +1,9 @@
+{
+  "projects": {
+    "default": "inventory-system-5c35b",
+    "fortunato_project": "inventory-system-5c35b",
+    "Inventory_System_GC": "inventory-system-5c35b"
+  },
+  "targets": {},
+  "etags": {}
+}

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register | Gordon College</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+body { min-height:100vh; background:linear-gradient(135deg,#1e3c72,#057b53); display:flex; justify-content:center; align-items:center; padding:24px; }
+.register-container { width:min(440px,100%); max-height:calc(100vh - 32px); overflow:auto; background:#fff; padding:clamp(24px,5vw,40px); border-radius:18px; box-shadow:0 24px 70px rgba(0,0,0,.24); text-align:center; animation:card-enter .55s ease-out both; }
+.register-container h1 { font-size:23px; font-weight:700; color:#203a43; margin-bottom:5px; }
+.register-container h2 { font-size:13px; font-weight:400; color:#6b7280; margin-bottom:24px; }
+.form-field { margin-bottom:15px; text-align:left; }
+.form-field label { display:block; font-size:13px; color:#4b5563; font-weight:500; }
+.form-field input { width:100%; padding:12px 13px; margin-top:6px; border:1px solid #d5ddd9; border-radius:8px; outline:none; transition:border-color .2s,box-shadow .2s; }
+.form-field input:focus { border-color:#057b53; box-shadow:0 0 0 3px rgba(5,123,83,.14); }
+.register-btn { width:100%; padding:12px; background:#057b53; border:0; color:white; font-size:15px; font-weight:600; border-radius:8px; cursor:pointer; transition:transform .2s,background .2s,box-shadow .2s; }
+.register-btn:hover { background:#046647; transform:translateY(-1px); box-shadow:0 8px 18px rgba(5,123,83,.22); }
+.register-btn:disabled { background: #ccc; cursor: not-allowed; }
+.footer { margin-top: 15px; font-size: 12px; color: #888; }
+.logo { width: 80px; height: auto; margin-bottom: 10px; }
+.back-link { font-size: 13px; margin-top: 10px; color: #057b53; cursor: pointer; text-decoration: none; display: inline-block; }
+.alert { margin-bottom: 15px; padding: 10px; border-radius: 6px; font-size: 13px; }
+.alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+.alert-danger { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+.alert-info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+@keyframes card-enter { from { opacity:0; transform:translateY(12px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+</style>
+</head>
+
+<body>
+
+<div class="register-container">
+  <img src="logonew.png" alt="Gordon College Logo" class="logo">
+  <h1>Gordon College</h1>
+  <h2>Personnel Registration</h2>
+
+  <div id="message"></div>
+
+  <form id="registerForm">
+    <div class="form-field">
+      <label>Full Name</label>
+      <input type="text" id="fullName" placeholder="Enter your full name" required minlength="2" maxlength="100" autocomplete="name">
+    </div>
+    <div class="form-field">
+      <label>Gordon College Email</label>
+      <input type="email" id="email" placeholder="202411265@gordoncollege.edu.ph" pattern="[0-9]{9}@gordoncollege\.edu\.ph" title="Use your 9-digit school ID email, for example 202411265@gordoncollege.edu.ph" required>
+      <small style="color: #666; font-size: 11px;">Use your school ID email, example: 202411265@gordoncollege.edu.ph</small>
+    </div>
+    <div class="form-field">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Create a password" required minlength="6">
+      <small style="color: #666; font-size: 11px;">Minimum 6 characters</small>
+    </div>
+    <div class="form-field">
+      <label>Confirm Password</label>
+      <input type="password" id="confirmPassword" placeholder="Confirm your password" required>
+    </div>
+
+    <button type="submit" class="register-btn" id="registerBtn">Register Account</button>
+  </form>
+
+  <a href="index.html" class="back-link">← Back to Login</a>
+
+  <div class="footer">
+    © 2026 Gordon College
+  </div>
+</div>
+
+<script type="module">
+import { auth } from "./firebase-config.js";
+import { createUserWithEmailAndPassword, sendEmailVerification, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const form = document.getElementById("registerForm");
+const fullNameInput = document.getElementById("fullName");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const confirmPasswordInput = document.getElementById("confirmPassword");
+const registerBtn = document.getElementById("registerBtn");
+const messageDiv = document.getElementById("message");
+let accountCreatedDuringSubmit = false;
+
+function showMessage(message, type) {
+  messageDiv.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+  setTimeout(() => {
+    messageDiv.innerHTML = '';
+  }, 5000);
+}
+
+// Validate school ID email
+function validateEmail(email) {
+  return /^[0-9]{9}@gordoncollege\.edu\.ph$/.test(email);
+}
+
+// Handle registration
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  
+  const fullName = fullNameInput.value.trim();
+  const email = emailInput.value.trim().toLowerCase();
+  const password = passwordInput.value;
+  const confirmPassword = confirmPasswordInput.value;
+
+  if (!fullName || fullName.length < 2) {
+    showMessage("Enter your full name before creating your account.", "danger");
+    fullNameInput.focus();
+    return;
+  }
+
+  // Validation
+  if (!validateEmail(email)) {
+    showMessage("Please use your school ID email, for example 202411265@gordoncollege.edu.ph", "danger");
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    showMessage("Passwords do not match", "danger");
+    return;
+  }
+
+  if (password.length < 6) {
+    showMessage("Password must be at least 6 characters", "danger");
+    return;
+  }
+
+  registerBtn.disabled = true;
+  registerBtn.textContent = "Registering...";
+
+  try {
+    // Create user in Firebase Auth
+    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    const user = userCredential.user;
+    accountCreatedDuringSubmit = true;
+
+    // A verification email proves the applicant can access this school mailbox.
+    await sendEmailVerification(user);
+    // Retain the entered name for the verified login on this browser. The
+    // pending admin profile is created only after the verified login succeeds.
+    localStorage.setItem(`pendingRegistrationName:${user.uid}`, fullName);
+    await signOut(auth);
+    showMessage("Check your Gordon College inbox and verify your email. Then return to login to submit your account for admin approval.", "success");
+
+    // Clear form
+    form.reset();
+    
+    // Redirect to login after 3 seconds
+    setTimeout(() => {
+      window.location.href = "index.html";
+    }, 3000);
+
+  } catch (error) {
+    console.error("Registration error:", error);
+    if (accountCreatedDuringSubmit && auth.currentUser) await signOut(auth).catch(() => {});
+    
+    let errorMessage = "Registration failed. ";
+    if (error.code === 'auth/email-already-in-use') {
+      errorMessage = "This email already has an account. Sign in with that account; if it is not verified yet, we will send another verification email.";
+    } else if (error.code === 'auth/weak-password') {
+      errorMessage = "Password is too weak. Please choose a stronger password.";
+    } else if (error.code === 'auth/invalid-email') {
+      errorMessage = "Invalid email address.";
+    } else {
+      errorMessage += error.message;
+    }
+    
+    showMessage(errorMessage, "danger");
+  } finally {
+    registerBtn.disabled = false;
+    registerBtn.textContent = "Register Account";
+  }
+});
+
+// Real-time validation
+emailInput.addEventListener("input", () => {
+  const email = emailInput.value.trim();
+  if (email && !validateEmail(email)) {
+    emailInput.style.borderColor = "#dc3545";
+  } else {
+    emailInput.style.borderColor = "#ccc";
+  }
+});
+
+confirmPasswordInput.addEventListener("input", () => {
+  const password = passwordInput.value;
+  const confirmPassword = confirmPasswordInput.value;
+  if (confirmPassword && password !== confirmPassword) {
+    confirmPasswordInput.style.borderColor = "#dc3545";
+  } else {
+    confirmPasswordInput.style.borderColor = "#ccc";
+  }
+});
+</script>
+
+</body>
+</html>

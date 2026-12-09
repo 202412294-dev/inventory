@@ -1,0 +1,78 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email in ['202412294@gordoncollege.edu.ph', 'rapada.antonio@gordoncollege.edu.ph'];
+    }
+    function isSchoolAccount() {
+      return request.auth != null
+        && request.auth.token.email.matches('^[0-9]{9}@gordoncollege\\.edu\\.ph$')
+        && request.auth.token.email_verified == true;
+    }
+    function isActivePersonnel() {
+      return isSchoolAccount()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active';
+    }
+    
+    match /users/{userId} {
+      allow read: if isAdmin() || (isSchoolAccount() && request.auth.uid == userId);
+      allow create: if isSchoolAccount() && request.auth.uid == userId
+        && request.resource.data.status == 'pending'
+        && request.resource.data.userType == 'personnel'
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.emailVerified == true
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() >= 2;
+      allow update: if (isAdmin()
+          && request.resource.data.email.matches('^[0-9]{9}@gordoncollege\\.edu\\.ph$')
+          && (request.resource.data.status != 'active' || resource.data.emailVerified == true))
+        || (isSchoolAccount()
+          && request.auth.uid == userId
+          && resource.data.status == 'pending'
+          && resource.data.emailVerified != true
+          && request.resource.data.emailVerified == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['emailVerified']));
+      allow delete: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /items/{itemId} {
+      allow read: if isAdmin() || isActivePersonnel();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin();
+    }
+
+    match /transactions/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    match /borrowRequests/{requestId} {
+      allow read: if isAdmin() || (isActivePersonnel() && resource.data.requesterUid == request.auth.uid);
+      allow create: if isActivePersonnel()
+        && request.resource.data.keys().hasOnly(['requesterUid', 'requesterName', 'requesterEmail', 'itemId', 'itemName', 'category', 'quantity', 'status', 'requestedAt'])
+        && request.resource.data.keys().hasAll(['requesterUid', 'requesterName', 'requesterEmail', 'itemId', 'itemName', 'category', 'quantity', 'status', 'requestedAt'])
+        && request.resource.data.requesterUid == request.auth.uid
+        && request.resource.data.requesterEmail == request.auth.token.email
+        && request.resource.data.requesterName is string
+        && request.resource.data.requesterName.size() >= 2
+        && request.resource.data.itemId is string
+        && request.resource.data.quantity is int
+        && request.resource.data.quantity > 0
+        && request.resource.data.status == 'pending'
+        && request.resource.data.requestedAt == request.time
+        && get(/databases/$(database)/documents/items/$(request.resource.data.itemId)).data.quantity >= request.resource.data.quantity;
+      allow update, delete: if isAdmin();
+    }
+
+    match /properties/{id} {
+      allow read, write: if isAdmin() || isActivePersonnel();
+    }
+
+  }
+}

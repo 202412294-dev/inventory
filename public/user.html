@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Management | Gordon College</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+* { box-sizing:border-box; }
+body { font-family: 'Poppins', sans-serif; background: #f4f6f9; }
+
+/* SIDEBAR */
+.sidebar {
+  box-sizing:border-box;
+  width:250px;
+  height: 100vh;
+  min-height:100vh;
+  background: #057b53;
+  color: #fff;
+  position: fixed;
+  inset:0 auto 0 0;
+  padding:24px 18px;
+  overflow-y:auto;
+  z-index:1000;
+}
+.sidebar-brand { display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:24px; }
+.sidebar-brand img { width:64px; height:64px; object-fit:contain; margin-bottom:12px; }
+.sidebar-brand p { font-size:12px; line-height:1.5; margin:0; }
+.sidebar a { display:block; color:#fff; text-decoration:none; margin:8px 0; padding:12px 14px; border-radius:8px; font-size:14px; }
+.sidebar a:hover, .sidebar a.active { background:rgba(255,255,255,.2); }
+.sidebar-alert-count { display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; margin-left:6px; padding:0 6px; border-radius:999px; background:#e1f1e8; color:#075a3c; font-size:11px; font-weight:700; vertical-align:middle; }
+
+/* MAIN */
+.main { margin-left:250px; padding:28px clamp(18px,3vw,36px); min-height:100vh; }
+.header { font-size: 22px; font-weight: 600; margin-bottom: 20px; }
+
+/* TABLE */
+.table th, .table td { vertical-align: middle; }
+.user-list-card { border:0; border-radius:14px; overflow:hidden; box-shadow:0 5px 20px rgba(20,50,40,.08); }
+.user-list-card .card-header { background:#057b53; color:#fff; border:0; padding:16px 20px; }
+.user-list-card table { min-width:850px; }
+.user-list-card thead th { color:#50615a; font-size:12px; text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; }
+.user-actions { display:flex; flex-wrap:wrap; gap:6px; min-width:190px; }
+.btn-action { margin:0; border-radius:7px; }
+
+/* USER STATUS BADGES */
+.status-active { background: #28a745; color: white; }
+.status-blocked { background: #dc3545; color: white; }
+.status-inactive { background: #6c757d; color: white; }
+.status-pending { background: #ffc107; color: #212529; }
+
+/* ACTION BUTTONS */
+.btn-action { padding: 0.35rem 0.65rem; font-size: 0.82rem; }
+
+/* MODAL */
+.modal-header { background: #057b53; color: white; }
+@media(max-width:760px) {
+  .sidebar { width:100%; height:auto; min-height:0; position:relative; padding:12px 16px; }
+  .sidebar-brand { flex-direction:row; text-align:left; justify-content:flex-start; gap:12px; margin:0 0 8px; }
+  .sidebar-brand img { width:42px; height:42px; margin:0; }
+  .sidebar a { display:inline-block; margin:2px; padding:9px 12px; }
+  .sidebar button { margin:2px !important; }
+  .main { margin:0; padding:20px 14px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-brand"><img src="logonew.png" alt="Gordon College"><p>Gordon College<br>Inventory and Property Management</p></div>
+  <a href="admin.html">Dashboard</a>
+  <a href="stock-change.html">Stock Change Report</a>
+  <a href="item.html">Items</a>
+  <a href="user.html" class="active">Users</a>
+  <a href="restock.html">Restock Alerts <span class="sidebar-alert-count" data-restock-count aria-label="0 restock alerts">0</span></a>
+  <a href="borrow-requests.html">Item Borrow Request <span class="sidebar-alert-count" data-borrow-request-count aria-label="0 pending borrow requests">0</span></a>
+  <button onclick="logout()" class="btn btn-light mt-3">Logout</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="header">User Management</div>
+
+  <div class="card mb-4"><div class="card-body">
+    <h5>System Access Limit</h5>
+    <p class="text-muted mb-3">Each beneficiary needs their own approved account. Set the maximum number of accounts allowed to access the system.</p>
+    <div class="row align-items-end g-3">
+      <div class="col-sm-4"><label for="accessLimit" class="form-label">Maximum accounts</label><input id="accessLimit" type="number" min="1" class="form-control" value="10"></div>
+      <div class="col-sm-auto"><button id="saveAccessLimit" class="btn btn-success">Save limit</button></div>
+      <div class="col-sm-auto"><span class="badge bg-success fs-6" id="accessCount">Loading access…</span></div>
+    </div>
+    <div id="accessMessage" class="small mt-2" aria-live="polite"></div>
+  </div></div>
+
+  <div class="card user-list-card">
+    <div class="card-header">
+      <h5 class="mb-0">All Users</h5>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>User Type</th>
+              <th>Status</th>
+              <th>Last Login</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="users-table">
+            <!-- Users will be loaded here -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Block User Modal -->
+<div class="modal fade" id="blockUserModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Block User</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to block this user?</p>
+        <p><strong id="blockUserEmail"></strong></p>
+        <p class="text-muted">Blocked users cannot login to the system.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmBlockBtn">Block User</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete User Modal -->
+<div class="modal fade" id="deleteUserModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Delete User</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to delete this user?</p>
+        <p><strong id="deleteUserEmail"></strong></p>
+        <p class="text-danger"><strong>Warning:</strong> This action cannot be undone. The user will be permanently removed from the system.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete User</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { db, auth, ADMIN_EMAILS, isAdminEmail } from "./firebase-config.js";
+import { collection, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+// AUTH CHECK - Admin Only
+onAuthStateChanged(auth, (user) => { 
+  if (!user) {
+    window.location.href = "index.html";
+    return;
+  }
+  
+  // Only admin can access this page
+  if (!isAdminEmail(user.email)) {
+    alert("Access denied. Admin privileges required.");
+    window.location.href = "personnel.html";
+    return;
+  }
+});
+
+// LOGOUT
+window.logout = async () => { await signOut(auth); window.location.href = "index.html"; };
+
+// LOAD USERS
+let accessLimit = 10;
+let userRecords = [];
+
+async function loadAccessSettings() {
+  try {
+    const settings = await getDoc(doc(db, "settings", "accessLimit"));
+    if (settings.exists() && Number(settings.data().maximum) > 0) accessLimit = Number(settings.data().maximum);
+    document.getElementById("accessLimit").value = accessLimit;
+  } catch (error) { console.error("Unable to load access limit", error); }
+}
+
+function updateAccessCount() {
+  const activeAccounts = ADMIN_EMAILS.length + userRecords.filter(user => user.status === "active" && !isAdminEmail(user.email)).length;
+  document.getElementById("accessCount").textContent = `${activeAccounts} / ${accessLimit} accounts have access`;
+}
+
+document.getElementById("saveAccessLimit").addEventListener("click", async () => {
+  const newLimit = Number(document.getElementById("accessLimit").value);
+  const message = document.getElementById("accessMessage");
+  const activeAccounts = ADMIN_EMAILS.length + userRecords.filter(user => user.status === "active" && !isAdminEmail(user.email)).length;
+  if (!Number.isInteger(newLimit) || newLimit < 1 || newLimit < activeAccounts) {
+    message.className = "small mt-2 text-danger";
+    message.textContent = `Limit must be a whole number of at least ${activeAccounts}, the current number of accounts with access.`;
+    return;
+  }
+  try {
+    await setDoc(doc(db, "settings", "accessLimit"), { maximum: newLimit, updatedAt: serverTimestamp() });
+    accessLimit = newLimit; updateAccessCount(); message.className = "small mt-2 text-success"; message.textContent = "Access limit saved.";
+  } catch (error) { message.className = "small mt-2 text-danger"; message.textContent = "Could not save: " + error.message; }
+});
+
+async function loadUsers() {
+  await loadAccessSettings();
+  const table = document.getElementById("users-table");
+  table.innerHTML = "<tr><td colspan='7' class='text-center py-4'>Loading users...</td></tr>";
+
+  try {
+    // Get users from Firestore users collection
+    const usersSnapshot = await getDocs(collection(db, "users"));
+    const users = [];
+    
+    usersSnapshot.forEach(docSnap => {
+      users.push({ id: docSnap.id, ...docSnap.data() });
+    });
+    users.sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+    userRecords = users;
+    updateAccessCount();
+
+    // If no users in Firestore, try to get from Firebase Auth (this would require admin SDK)
+    if (users.length === 0) {
+      table.innerHTML = "<tr><td colspan='7' class='text-center text-muted py-4'>No users found in database</td></tr>";
+      return;
+    }
+
+    table.innerHTML = "";
+
+    users.forEach(user => {
+      const tr = document.createElement("tr");
+      const userType = isAdminEmail(user.email) ? "Admin" : "Personnel";
+      const status = user.status || "pending";
+      const lastLogin = user.lastLogin ? new Date(user.lastLogin.seconds * 1000).toLocaleString() : "Never";
+      const created = user.createdAt ? new Date(user.createdAt.seconds * 1000).toLocaleString() : "Unknown";
+      const accountName = document.createElement("td"); accountName.textContent = user.fullName || "—";
+      const emailCell = document.createElement("td"); emailCell.textContent = user.email || "No email";
+      const typeCell = document.createElement("td"); const typeBadge = document.createElement("span"); typeBadge.className = "badge bg-light text-success"; typeBadge.textContent = userType; typeCell.appendChild(typeBadge);
+      const statusCell = document.createElement("td"); const statusBadge = document.createElement("span"); statusBadge.className = `badge status-${status}`; statusBadge.textContent = status.toUpperCase(); statusCell.appendChild(statusBadge);
+      if (status === "pending") { const verificationNote=document.createElement("small");verificationNote.className=`d-block mt-1 ${user.emailVerified===true?"text-success":"text-muted"}`;verificationNote.textContent=user.emailVerified===true?"Email verified":"Waiting for email verification";statusCell.appendChild(verificationNote); }
+      const lastLoginCell = document.createElement("td"); lastLoginCell.textContent = lastLogin;
+      const createdCell = document.createElement("td"); createdCell.textContent = created;
+      const actionsCell = document.createElement("td"); const actions = document.createElement("div"); actions.className = "user-actions";
+      const addAction = (label, style, handler, disabled=false) => { const button=document.createElement("button");button.type="button";button.className=`btn ${style} btn-action`;button.textContent=label;button.disabled=disabled;button.addEventListener("click",handler);actions.appendChild(button); };
+      if (status === "pending") {
+        addAction("Approve", "btn-success", () => window.approveUser(user.id,user.email), user.emailVerified !== true);
+        addAction("Reject", "btn-outline-danger", () => window.rejectUser(user.id,user.email));
+      } else {
+        addAction("Block", "btn-outline-warning", () => window.blockUser(user.id,user.email), status === "blocked");
+        if (status === "blocked") addAction("Unblock", "btn-outline-success", () => window.unblockUser(user.id,user.email));
+        addAction("Delete", "btn-outline-danger", () => window.deleteUser(user.id,user.email), isAdminEmail(user.email));
+      }
+      actionsCell.appendChild(actions);
+      tr.append(accountName,emailCell,typeCell,statusCell,lastLoginCell,createdCell,actionsCell);
+      table.appendChild(tr);
+    });
+
+  } catch (error) {
+    console.error("Error loading users:", error);
+    table.innerHTML = "<tr><td colspan='7' class='text-center text-danger py-4'>Error loading users. Please check your access and connection.</td></tr>";
+  }
+}
+
+// BLOCK USER
+window.blockUser = function(userId, email) {
+  document.getElementById("blockUserEmail").textContent = email;
+  document.getElementById("confirmBlockBtn").onclick = async () => {
+    try {
+      await updateDoc(doc(db, "users", userId), {
+        status: "blocked",
+        blockedAt: serverTimestamp()
+      });
+      
+      const modal = bootstrap.Modal.getInstance(document.getElementById("blockUserModal"));
+      modal.hide();
+      
+      alert("User blocked successfully!");
+      loadUsers();
+    } catch (error) {
+      console.error("Error blocking user:", error);
+      alert("Error blocking user: " + error.message);
+    }
+  };
+  
+  const modal = new bootstrap.Modal(document.getElementById("blockUserModal"));
+  modal.show();
+};
+
+// UNBLOCK USER
+window.unblockUser = async function(userId, email) {
+  if (confirm(`Are you sure you want to unblock ${email}?`)) {
+    try {
+      await updateDoc(doc(db, "users", userId), {
+        status: "active",
+        unblockedAt: serverTimestamp()
+      });
+      
+      alert("User unblocked successfully!");
+      loadUsers();
+    } catch (error) {
+      console.error("Error unblocking user:", error);
+      alert("Error unblocking user: " + error.message);
+    }
+  }
+};
+
+// APPROVE USER
+window.approveUser = async function(userId, email) {
+  if (!/^[0-9]{9}@gordoncollege\.edu\.ph$/i.test(String(email || ""))) {
+    alert("Only accounts using a valid @gordoncollege.edu.ph school ID email can be approved.");
+    return;
+  }
+  const activeAccounts = ADMIN_EMAILS.length + userRecords.filter(user => user.status === "active" && !isAdminEmail(user.email)).length;
+  if (activeAccounts >= accessLimit) {
+    alert(`The system access limit of ${accessLimit} accounts has been reached. Increase the limit before approving another account.`);
+    return;
+  }
+  if (confirm(`Are you sure you want to approve ${email}?`)) {
+    try {
+      await updateDoc(doc(db, "users", userId), {
+        status: "active",
+        approvedAt: serverTimestamp(),
+        approvedBy: "admin"
+      });
+      
+      alert("User approved successfully! They can now login.");
+      loadUsers();
+    } catch (error) {
+      console.error("Error approving user:", error);
+      alert("Error approving user: " + error.message);
+    }
+  }
+};
+
+// REJECT USER
+window.rejectUser = async function(userId, email) {
+  if (confirm(`Are you sure you want to reject ${email}? This will delete their account.`)) {
+    try {
+      await deleteDoc(doc(db, "users", userId));
+      
+      alert("User rejected and deleted successfully!");
+      loadUsers();
+    } catch (error) {
+      console.error("Error rejecting user:", error);
+      alert("Error rejecting user: " + error.message);
+    }
+  }
+};
+
+// DELETE USER
+window.deleteUser = function(userId, email) {
+  document.getElementById("deleteUserEmail").textContent = email;
+  document.getElementById("confirmDeleteBtn").onclick = async () => {
+    try {
+      await deleteDoc(doc(db, "users", userId));
+      
+      const modal = bootstrap.Modal.getInstance(document.getElementById("deleteUserModal"));
+      modal.hide();
+      
+      alert("User deleted successfully!");
+      loadUsers();
+    } catch (error) {
+      console.error("Error deleting user:", error);
+      alert("Error deleting user: " + error.message);
+    }
+  };
+  
+  const modal = new bootstrap.Modal(document.getElementById("deleteUserModal"));
+  modal.show();
+};
+
+// INITIALIZE
+window.addEventListener("load", () => {
+  loadUsers();
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="admin-sidebar.js"></script>
+
+</body>
+</html>

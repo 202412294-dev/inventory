@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gordon College - Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+body { min-height:100vh; background:linear-gradient(135deg,#1e3c72,#057b53); display:flex; justify-content:center; align-items:center; padding:24px; }
+.login-container { width:min(410px,100%); background:#fff; padding:clamp(28px,6vw,42px); border-radius:18px; box-shadow:0 24px 70px rgba(0,0,0,.24); text-align:center; animation:card-enter .55s ease-out both; }
+.login-container h1 { font-size:23px; font-weight:700; color:#203a43; margin-bottom:5px; }
+.login-container h2 { font-size:13px; font-weight:400; color:#6b7280; margin-bottom:25px; }
+.input-group { margin-bottom:16px; text-align:left; }
+.input-group label { font-size:13px; color:#4b5563; font-weight:500; }
+.input-group input { width:100%; padding:12px 13px; margin-top:6px; border:1px solid #d5ddd9; border-radius:8px; outline:none; transition:border-color .2s,box-shadow .2s; }
+.input-group input:focus { border-color:#057b53; box-shadow:0 0 0 3px rgba(5,123,83,.14); }
+.login-btn { width:100%; padding:12px; background:#057b53; border:0; color:#fff; font-size:15px; font-weight:600; border-radius:8px; cursor:pointer; transition:transform .2s,background .2s,box-shadow .2s; }
+.login-btn:hover { background:#046647; transform:translateY(-1px); box-shadow:0 8px 18px rgba(5,123,83,.22); }
+.footer { margin-top:18px; font-size:12px; color:#888; }
+.logo { width:80px; height:auto; margin-bottom:10px; }
+.toggle-link { font-size:13px; margin:12px 7px 0; color:#057b53; cursor:pointer; text-decoration:none; display:inline-block; }
+.toggle-link:hover { color:#034b34; text-decoration:underline; }
+.terms-group { display:flex; align-items:flex-start; gap:8px; margin:5px 0 15px; text-align:left; font-size:12px; color:#555; line-height:1.4; }
+.terms-group input { margin-top:3px; accent-color:#057b53; }
+.terms-link { color:#057b53; cursor:pointer; text-decoration:none; font-weight:600; }
+.terms-link:hover { text-decoration:underline; }
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(9,30,22,.55); justify-content:center; align-items:center; padding:20px; z-index:10; }
+.modal-overlay.show { display:flex; }
+.terms-modal { width:min(420px,100%); background:#fff; border-radius:14px; padding:24px; text-align:left; box-shadow:0 10px 30px rgba(0,0,0,.25); animation:card-enter .25s ease-out both; }
+.terms-modal h3 { color:#203a43; font-size:18px; margin-bottom:12px; }
+.terms-modal p,.terms-modal li { color:#555; font-size:13px; line-height:1.5; }
+.terms-modal ul { margin:10px 0 16px 18px; }
+.profile-name-input { width:100%; padding:11px 12px; margin:6px 0 14px; border:1px solid #d5ddd9; border-radius:8px; }
+.profile-name-input:focus { outline:none; border-color:#057b53; box-shadow:0 0 0 3px rgba(5,123,83,.14); }
+.modal-close { width:100%; padding:10px; border:0; border-radius:8px; background:#057b53; color:#fff; cursor:pointer; }
+.modal-close:hover { background:#046647; }
+@keyframes card-enter { from { opacity:0; transform:translateY(12px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+</style>
+</head>
+<body>
+
+<div class="login-container">
+  <img src="logonew.png" alt="Gordon College Logo" class="logo">
+  <h1 id="formTitle">Gordon College</h1>
+  <h2 id="formSubtitle">Inventory and Property Management System</h2>
+
+  <form id="authForm">
+    <!-- Login inputs -->
+    <div class="input-group" id="emailGroup">
+      <label>Email</label>
+      <input type="email" id="email" placeholder="School or admin email" title="Use your Gordon College school email address." required>
+
+    </div>
+    <div class="input-group" id="passwordGroup">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Enter your password" required>
+    </div>
+
+    <label class="terms-group" id="termsGroup">
+      <input type="checkbox" id="termsCheckbox" required>
+      <span>I agree to the <a class="terms-link" id="termsLink">Terms &amp; Conditions</a>.</span>
+    </label>
+
+    <button type="submit" class="login-btn" id="submitBtn">Login</button>
+  </form>
+
+  <a class="toggle-link" id="forgotLink">Forgot Password?</a>
+  <a href="register.html" class="toggle-link">Register as Personnel</a>
+
+  <div class="footer">
+    © 2026 Gordon College
+  </div>
+</div>
+
+<div class="modal-overlay" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
+  <div class="terms-modal">
+    <h3 id="termsTitle">Terms &amp; Conditions</h3>
+    <p>By logging in, you agree to use the Gordon College Inventory and Property Management System responsibly.</p>
+    <ul>
+      <li>Use only your authorized Gordon College account.</li>
+      <li>Keep your login credentials confidential.</li>
+      <li>Use inventory records for official school purposes only.</li>
+      <li>Do not alter, delete, or share records without authorization.</li>
+    </ul>
+    <button type="button" class="modal-close" id="closeTermsBtn">Close</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+  <div class="terms-modal">
+    <h3 id="profileTitle">Complete your account</h3>
+    <p>Enter your full name to finish setting up your beneficiary profile.</p>
+    <form id="profileForm">
+      <label for="profileFullName" style="font-size:13px;color:#4b5563;font-weight:500;">Full Name</label>
+      <input type="text" id="profileFullName" class="profile-name-input" minlength="2" maxlength="100" autocomplete="name" required>
+      <p id="profileError" class="text-danger small" aria-live="polite"></p>
+      <button type="submit" class="modal-close">Save full name</button>
+      <button type="button" class="modal-close mt-2" id="cancelProfileBtn" style="background:#e9efeb;color:#334155;">Cancel and sign out</button>
+    </form>
+  </div>
+</div>
+
+<script type="module">
+import { auth, db, isAdminEmail } from "./firebase-config.js";
+import { signInWithEmailAndPassword, sendPasswordResetEmail, verifyPasswordResetCode, confirmPasswordReset, sendEmailVerification, reload, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const form = document.getElementById("authForm");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const passwordGroup = document.getElementById("passwordGroup");
+const submitBtn = document.getElementById("submitBtn");
+const formTitle = document.getElementById("formTitle");
+const formSubtitle = document.getElementById("formSubtitle");
+const forgotLink = document.getElementById("forgotLink");
+const termsGroup = document.getElementById("termsGroup");
+const termsCheckbox = document.getElementById("termsCheckbox");
+const termsLink = document.getElementById("termsLink");
+const termsModal = document.getElementById("termsModal");
+const closeTermsBtn = document.getElementById("closeTermsBtn");
+const profileModal = document.getElementById("profileModal");
+const profileForm = document.getElementById("profileForm");
+const profileNameInput = document.getElementById("profileFullName");
+const profileError = document.getElementById("profileError");
+let finishProfileSetup = null;
+
+function showTermsAgreement(visible) {
+  termsGroup.style.display = visible ? "flex" : "none";
+  termsCheckbox.required = visible;
+  if (!visible) termsCheckbox.checked = false;
+}
+
+function requestFullName(suggestedName = "") {
+  profileNameInput.value = suggestedName;
+  profileError.textContent = "";
+  profileModal.classList.add("show");
+  profileNameInput.focus();
+  return new Promise(resolve => { finishProfileSetup = resolve; });
+}
+
+profileForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const fullName = profileNameInput.value.trim();
+  if (fullName.length < 2) { profileError.textContent = "Enter your full name before creating your account."; return; }
+  const submit = profileForm.querySelector('[type="submit"]');
+  submit.disabled = true;
+  try {
+    const user = auth.currentUser;
+    if (!user || !validateSchoolEmail(user.email || "")) throw new Error("Use your Gordon College school account to continue.");
+    await setDoc(doc(db, "users", user.uid), {
+      fullName, email: user.email.toLowerCase(), userType: "personnel", status: "pending",
+      createdAt: serverTimestamp(), emailVerified: true
+    });
+    localStorage.removeItem(`pendingRegistrationName:${user.uid}`);
+    profileModal.classList.remove("show");
+    finishProfileSetup?.(true);
+  } catch (error) {
+    profileError.textContent = "Could not save your profile: " + error.message;
+  } finally { submit.disabled = false; }
+});
+
+document.getElementById("cancelProfileBtn").addEventListener("click", () => {
+  profileModal.classList.remove("show");
+  finishProfileSetup?.(false);
+});
+
+termsLink.addEventListener("click", (e) => {
+  e.preventDefault();
+  termsModal.classList.add("show");
+});
+
+closeTermsBtn.addEventListener("click", () => {
+  termsModal.classList.remove("show");
+});
+
+termsModal.addEventListener("click", (e) => {
+  if (e.target === termsModal) termsModal.classList.remove("show");
+});
+
+function validateSchoolEmail(email) {
+  return /^[0-9]{9}@gordoncollege\.edu\.ph$/.test(email);
+}
+
+// Check if URL has oobCode (password reset link)
+const urlParams = new URLSearchParams(window.location.search);
+const oobCode = urlParams.get("oobCode");
+
+if (oobCode) {
+  // Show reset password form
+  formTitle.textContent = "Reset Password";
+  formSubtitle.textContent = "Enter your new password";
+  passwordInput.value = "";
+  passwordInput.placeholder = "New Password";
+  passwordGroup.style.display = "block";
+  emailInput.disabled = true;
+  submitBtn.textContent = "Change Password";
+  forgotLink.style.display = "none";
+  showTermsAgreement(false);
+}
+
+// Toggle between login and forgot password
+let forgotMode = false;
+forgotLink.addEventListener("click", () => {
+  forgotMode = !forgotMode;
+  if (forgotMode) {
+    formTitle.textContent = "Forgot Password";
+    formSubtitle.textContent = "Enter your email to reset password";
+    passwordGroup.style.display = "none";
+    submitBtn.textContent = "Send Reset Email";
+    forgotLink.textContent = "Back to Login";
+    showTermsAgreement(false);
+  } else {
+    formTitle.textContent = "Gordon College";
+    formSubtitle.textContent = "Inventory and Property Management System";
+    passwordGroup.style.display = "block";
+    submitBtn.textContent = "Login";
+    forgotLink.textContent = "Forgot Password?";
+    showTermsAgreement(true);
+  }
+});
+
+// Handle form submit
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = emailInput.value.trim().toLowerCase();
+  const password = passwordInput.value;
+
+  try {
+    if (oobCode) {
+      // Reset password flow
+      await confirmPasswordReset(auth, oobCode, password);
+      alert("Password changed successfully!");
+      window.location.href = "index.html";
+      return;
+    }
+
+    if (forgotMode) {
+      if (!validateSchoolEmail(email) && !isAdminEmail(email)) {
+        alert("Please use your school ID email, for example 202411265@gordoncollege.edu.ph.");
+        return;
+      }
+
+      // Send reset email
+      await sendPasswordResetEmail(auth, email);
+      alert("Password reset email sent! Check your inbox.");
+      return;
+    }
+
+    if (!termsCheckbox.checked) {
+      alert("Please agree to the Terms & Conditions before logging in.");
+      return;
+    }
+
+    if (!validateSchoolEmail(email) && !isAdminEmail(email)) {
+      alert("Please use your school ID email, for example 202411265@gordoncollege.edu.ph.");
+      return;
+    }
+
+    // Normal login
+    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    const user = userCredential.user;
+    await reload(user);
+
+    if (!isAdminEmail(user.email) && !user.emailVerified) {
+      try {
+        await sendEmailVerification(user);
+        alert("Your school email is not verified yet. We sent a verification email; open that message, click its link, and sign in again.");
+      } catch (verificationError) {
+        alert("Your school email is not verified yet. We could not resend the verification email: " + verificationError.message);
+      }
+      await signOut(auth);
+      return;
+    }
+    // Refresh the ID token so Firestore sees the verified-email claim.
+    await user.getIdToken(true);
+
+    // Check user status in Firestore
+    const userDoc = await getDoc(doc(db, "users", user.uid));
+    
+    if (isAdminEmail(email)) {
+      // Admin account - route to admin dashboard
+      console.log("Admin login detected - routing to admin dashboard");
+      window.location.href = "admin.html";
+    } else if (validateSchoolEmail(email)) {
+      // Personnel account - check status
+      if (userDoc.exists()) {
+        const userData = userDoc.data();
+        const status = userData.status || "pending";
+        if (status === "pending" && userData.emailVerified !== true) {
+          await updateDoc(doc(db, "users", user.uid), { emailVerified: true });
+        }
+        
+        if (status === "pending") {
+          alert("Your account is pending admin approval. Please contact the administrator.");
+          await auth.signOut();
+        } else if (status === "blocked") {
+          alert("Your account has been blocked. Please contact the administrator.");
+          await auth.signOut();
+        } else if (status === "active") {
+          // Personnel account - route to personnel dashboard
+          console.log("Personnel login detected - routing to personnel dashboard");
+          window.location.href = "personnel.html";
+        } else {
+          alert("Account status unknown. Please contact the administrator.");
+          await auth.signOut();
+        }
+      } else {
+        // Require a full name before completing a missing beneficiary profile.
+        const suggestedName = localStorage.getItem(`pendingRegistrationName:${user.uid}`) || "";
+        const profileSaved = await requestFullName(suggestedName);
+        if (!profileSaved) { await auth.signOut(); return; }
+        alert("Your account is pending admin approval. Please contact the administrator.");
+        await auth.signOut();
+      }
+    } else {
+      // Unknown email domain - not authorized
+      alert("Not authorized. Please use your school ID email account.");
+      await auth.signOut();
+    }
+
+  } catch (error) {
+    alert("Error: " + error.message);
+  }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Personnel View | Gordon College</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+* { box-sizing:border-box; }
+body { font-family: 'Poppins', sans-serif; background: #f4f6f9; color:#24352c; }
+
+/* SIDEBAR */
+.sidebar {
+  box-sizing:border-box; width:250px;
+  height: 100vh;
+  min-height:100vh;
+  background: #057b53;
+  color: #fff;
+  position: fixed; inset:0 auto 0 0;
+  padding: 24px 18px; overflow-y:auto; z-index:1000;
+}
+.sidebar h3 { font-weight: 600; margin-bottom: 30px; }
+.sidebar a { display: block; color: #fff; text-decoration: none; margin: 10px 0; padding: 10px; border-radius: 6px; }
+.sidebar a:hover { background: rgba(255,255,255,0.2); }
+.sidebar a.active { background: rgba(255,255,255,0.3); }
+.sidebar-brand { display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:24px; }
+.sidebar-brand img { width:64px; height:64px; object-fit:contain; margin-bottom:12px; }
+.sidebar-brand p { font-size:12px; line-height:1.5; margin:0; }
+.sidebar a { font-size:14px; margin:8px 0; padding:12px 14px; border-radius:8px; }
+.sidebar a:hover, .sidebar a.active { background:rgba(255,255,255,.2); }
+.sidebar a.active { background:rgba(255,255,255,.3); }
+
+/* MAIN */
+.main { margin-left:250px; padding:28px clamp(18px,3vw,36px); min-height:100vh; }
+.header { font-size: 22px; font-weight: 600; margin-bottom: 20px; }
+
+/* TABLE */
+.table th, .table td { vertical-align: middle; }
+.status-in { color: green; font-weight: 600; }
+.status-low { color: orange; font-weight: 600; }
+.status-out { color: red; font-weight: 600; }
+
+/* CATEGORY CARDS */
+.category-card {
+  background: white;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+  height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.category-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+  border-color: #057b53;
+}
+.category-icon {
+  font-size: 2rem;
+  margin-bottom: 10px;
+}
+.category-name {
+  font-weight: 600;
+  color: #333;
+  font-size: 0.95rem;
+}
+
+/* SEARCH BAR */
+#searchInput { margin-bottom: 20px; }
+
+/* VIEW-ONLY INDICATOR */
+.view-only-badge {
+  background: #17a2b8;
+  color: white;
+  padding: 8px 15px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-block;
+  margin-bottom: 15px;
+}
+
+/* DASHBOARD CARDS */
+.dashboard-card {
+  background: white;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  transition: transform 0.3s ease;
+}
+.btn-primary { background:#057b53; border-color:#057b53; }
+.btn-primary:hover { background:#046542; border-color:#046542; }
+@media(max-width:760px) { .sidebar { width:100%; height:auto; min-height:0; position:relative; padding:12px 16px; } .sidebar-brand { flex-direction:row; text-align:left; justify-content:flex-start; gap:12px; margin:0 0 8px; } .sidebar-brand img { width:42px; height:42px; margin:0; } .sidebar a { display:inline-block; margin:2px; padding:9px 12px; } .main { margin:0; padding:20px 14px; } }
+.dashboard-card:hover {
+  transform: translateY(-5px);
+}
+.dashboard-card .card-icon {
+  font-size: 2rem;
+  margin-bottom: 10px;
+}
+.dashboard-card .card-number {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #057b53;
+}
+.dashboard-card .card-label {
+  color: #666;
+  font-size: 0.9rem;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-brand"><img src="logonew.png" alt="Gordon College"><p>Gordon College<br>Inventory and Property Management</p></div>
+
+  <a href="javascript:void(0);" onclick="window.showDashboard()" class="active" id="personnelDashboardLink">
+    Dashboard
+  </a>
+  <a href="javascript:void(0);" onclick="window.showItems()" id="personnelItemsLink">
+    Items
+  </a>
+  <button onclick="logout()" class="btn btn-light mt-3">Logout</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="header" id="page-header">Personnel Dashboard</div>
+  
+  
+  <!-- DASHBOARD CARDS (shown on dashboard view) -->
+  <div id="dashboard-view">
+  <div class="row mb-4">
+    <div class="col-md-3 mb-3">
+      <div class="dashboard-card text-center">
+        <div class="card-icon">📦</div>
+        <div class="card-number" id="totalItems">0</div>
+        <div class="card-label">Total Items</div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="dashboard-card text-center">
+        <div class="card-icon">✅</div>
+        <div class="card-number" id="inStockItems">0</div>
+        <div class="card-label">In Stock</div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="dashboard-card text-center">
+        <div class="card-icon">⚠️</div>
+        <div class="card-number" id="lowStockItems">0</div>
+        <div class="card-label">Low Stock</div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="dashboard-card text-center">
+        <div class="card-icon">❌</div>
+        <div class="card-number" id="outOfStockItems">0</div>
+        <div class="card-label">Not Available (0)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CATEGORY CARDS -->
+  <div class="row mb-4">
+    <div class="col-md-4 mb-3">
+      <div class="category-card" onclick="window.location.href='personnel-category.html?category=Batteries'">
+        <div class="category-name">Batteries</div>
+      </div>
+    </div>
+    <div class="col-md-4 mb-3">
+      <div class="category-card" onclick="window.location.href='personnel-category.html?category=Writing'">
+        <div class="category-name">Writing</div>
+      </div>
+    </div>
+    <div class="col-md-4 mb-3">
+      <div class="category-card" onclick="window.location.href='personnel-category.html?category=Paper%20%26%20Office%20Supplies'">
+        <div class="category-name">Paper & Office Supplies</div>
+      </div>
+    </div>
+    <div class="col-md-4 mb-3">
+      <div class="category-card" onclick="window.location.href='personnel-category.html?category=Clips%20%26%20Fasteners'">
+        <div class="category-name">Clips & Fasteners</div>
+      </div>
+    </div>
+    <div class="col-md-4 mb-3">
+      <div class="category-card" onclick="window.location.href='personnel-category.html?category=Folders%20%26%20Filing'">
+        <div class="category-name">Folders & Filing</div>
+      </div>
+    </div>
+    <div class="col-md-4 mb-3">
+      <div class="category-card" onclick="window.location.href='personnel-category.html?category=Adhesives%20%26%20Tapes'">
+        <div class="category-name">Adhesives & Tapes</div>
+      </div>
+    </div>
+    <div class="col-md-4 mb-3">
+      <div class="category-card" onclick="window.location.href='personnel-category.html?category=Cleaning Supplies'">
+        <div class="category-name">Cleaning Supplies</div>
+      </div>
+    </div>
+    <div class="col-md-4 mb-3">
+      <div class="category-card" onclick="window.location.href='personnel-category.html?category=Office Equipment'">
+        <div class="category-name">Office Equipment</div>
+      </div>
+    </div>
+    <div class="col-md-4 mb-3">
+      <div class="category-card" onclick="window.location.href='personnel-category.html?category=Printer%20Ink%20%26%20Toners'">
+        <div class="category-name">Printer Ink & Toners</div>
+      </div>
+    </div>
+    <div class="col-md-4 mb-3">
+      <div class="category-card" onclick="window.location.href='personnel-category.html?category=Miscellaneous Supplies'">
+        <div class="category-name">Miscellaneous Supplies</div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <!-- ITEMS VIEW (hidden by default) -->
+  <div id="items-view" style="display: none;">
+    <!-- SEARCH BAR -->
+    <input type="text" class="form-control" id="searchInput" placeholder="Search items...">
+
+    <div class="mt-2 mb-3">
+      <button id="sortAlpha" class="btn btn-primary btn-sm me-2">Sort Alphabetically (A→Z)</button>
+      <button id="sortQty" class="btn btn-secondary btn-sm">Sort by Quantity (High→Low)</button>
+    </div>
+
+    <div class="card">
+      <div class="card-body p-0">
+        <table class="table mb-0 table-striped">
+          <thead class="table-light">
+            <tr>
+              <th>Item Name</th>
+              <th>Category</th>
+              <th>Quantity</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="items-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  </div>
+
+<script type="module">
+import { db, auth } from "./firebase-config.js";
+import { collection, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+// AUTH CHECK
+onAuthStateChanged(auth, (user) => { if(!user) window.location.href="index.html"; });
+
+// LOGOUT
+window.logout = async () => { await signOut(auth); window.location.href="index.html"; };
+
+// STATUS CLASS HELPER
+function getStatusClass(status) {
+  if(status==="IN STOCK") return "status-in";
+  if(status==="LOW STOCK") return "status-low";
+  return "status-out";
+}
+
+function quantityStatus(quantity, reorderLevel = 10) {
+  const count = Number(quantity) || 0;
+  return count === 0 ? "NOT AVAILABLE" : count <= Number(reorderLevel) ? "LOW STOCK" : "IN STOCK";
+}
+
+// LOAD DASHBOARD DATA
+async function loadDashboardData() {
+  const snapshot = await getDocs(collection(db, "items"));
+  const items = [];
+  
+  let totalItems = 0;
+  let inStockItems = 0;
+  let lowStockItems = 0;
+  let outOfStockItems = 0;
+  
+  snapshot.forEach(docSnap => {
+    const data = docSnap.data();
+    items.push({ id: docSnap.id, ...data });
+    
+    totalItems++;
+    const status = quantityStatus(data.quantity, data.reorderLevel ?? 10);
+    if(status === "IN STOCK") inStockItems++;
+    else if(status === "LOW STOCK") lowStockItems++;
+    else outOfStockItems++;
+  });
+  
+  // Update dashboard cards
+  document.getElementById("totalItems").textContent = totalItems;
+  document.getElementById("inStockItems").textContent = inStockItems;
+  document.getElementById("lowStockItems").textContent = lowStockItems;
+  document.getElementById("outOfStockItems").textContent = outOfStockItems;
+}
+
+// VIEW SWITCHING FUNCTIONS - Make them global
+window.showDashboard = function() {
+  console.log("Showing dashboard");
+  document.getElementById("dashboard-view").style.display = "block";
+  document.getElementById("items-view").style.display = "none";
+  document.getElementById("page-header").textContent = "Personnel Dashboard";
+  
+  // Update sidebar active state - with error checking
+  const sidebarLinks = document.querySelectorAll(".sidebar a");
+  sidebarLinks.forEach(link => link.classList.remove("active"));
+  
+  const dashboardLink = document.getElementById("personnelDashboardLink");
+  if (dashboardLink) {
+    dashboardLink.classList.add("active");
+  }
+}
+
+window.showItems = function() {
+  console.log("Showing items");
+  document.getElementById("dashboard-view").style.display = "none";
+  document.getElementById("items-view").style.display = "block";
+  document.getElementById("page-header").textContent = "All Items";
+  
+  // Update sidebar active state - with error checking
+  const sidebarLinks = document.querySelectorAll(".sidebar a");
+  sidebarLinks.forEach(link => link.classList.remove("active"));
+  
+  const itemsLink = document.getElementById("personnelItemsLink");
+  if (itemsLink) {
+    itemsLink.classList.add("active");
+  }
+  
+  loadItems();
+}
+
+// LOAD ITEMS (VIEW-ONLY) - Make it global
+window.loadItems = async function() {
+  console.log("Loading items...");
+  const table = document.getElementById("items-table");
+  if (!table) {
+    console.error("Items table not found");
+    return;
+  }
+  table.innerHTML = "";
+  const snapshot = await getDocs(collection(db, "items"));
+
+  console.log("Found", snapshot.size, "items");
+  snapshot.forEach(docSnap => {
+    const data = docSnap.data();
+    const tr = document.createElement("tr");
+
+    tr.innerHTML = `
+      <td>${data.name}</td>
+      <td>${data.category}</td>
+      <td>${data.quantity}</td>
+      <td class="${getStatusClass(quantityStatus(data.quantity, data.reorderLevel ?? 10))}">${quantityStatus(data.quantity, data.reorderLevel ?? 10)}</td>
+    `;
+    table.appendChild(tr);
+  });
+}
+
+// REAL-TIME UPDATES
+function setupRealtimeUpdates() {
+  onSnapshot(collection(db, "items"), () => {
+    loadDashboardData();
+    // Only reload items if items view is visible
+    if (document.getElementById("items-view").style.display !== "none") {
+      loadItems();
+    }
+  });
+}
+
+// SEARCH FUNCTIONALITY
+document.addEventListener("DOMContentLoaded", () => {
+  const searchInput = document.getElementById("searchInput");
+  if (searchInput) {
+    searchInput.addEventListener("input", (e) => {
+      const filter = e.target.value.toLowerCase();
+      const rows = document.querySelectorAll("#items-table tr");
+      rows.forEach(row => {
+        const nameCell = row.cells[0].textContent.toLowerCase();
+        const categoryCell = row.cells[1].textContent.toLowerCase();
+        if(nameCell.includes(filter) || categoryCell.includes(filter)) {
+          row.style.display = "";
+        } else {
+          row.style.display = "none";
+        }
+      });
+    });
+  }
+
+  // SORT ALPHABETICALLY
+  const sortAlpha = document.getElementById("sortAlpha");
+  if (sortAlpha) {
+    sortAlpha.addEventListener("click", () => {
+      const table = document.getElementById("items-table");
+      Array.from(table.rows)
+        .sort((a,b) => a.cells[0].textContent.localeCompare(b.cells[0].textContent))
+        .forEach(row => table.appendChild(row));
+    });
+  }
+
+  // SORT BY QUANTITY DESC
+  const sortQty = document.getElementById("sortQty");
+  if (sortQty) {
+    sortQty.addEventListener("click", () => {
+      const table = document.getElementById("items-table");
+      Array.from(table.rows)
+        .sort((a,b) => parseInt(b.cells[2].textContent) - parseInt(a.cells[2].textContent))
+        .forEach(row => table.appendChild(row));
+    });
+  }
+});
+
+
+// INITIALIZE
+window.addEventListener("load", () => {
+  console.log("Personnel page loading...");
+  loadDashboardData();
+  setupRealtimeUpdates();
+  
+  // Check URL hash to determine which view to show
+  if (window.location.hash === "#items") {
+    showItems();
+  } else {
+    showDashboard();
+  }
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

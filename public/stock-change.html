@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock Change Report | Gordon College</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{font-family:Poppins,sans-serif;background:#f4f6f9;color:#24352c}
+.sidebar{width:250px;height:100vh;min-height:100vh;background:#057b53;color:#fff;position:fixed;inset:0 auto 0 0;padding:24px 18px;overflow-y:auto;z-index:1000}
+.sidebar-brand{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:24px}.sidebar-brand img{width:64px;height:64px;object-fit:contain;margin-bottom:12px}.sidebar-brand p{font-size:12px;line-height:1.5;margin:0}
+.sidebar a{display:block;color:#fff;text-decoration:none;margin:8px 0;padding:12px 14px;border-radius:8px;font-size:14px}.sidebar a:hover,.sidebar a.active{background:#ffffff33}
+.sidebar-alert-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;margin-left:6px;padding:0 6px;border-radius:999px;background:#e1f1e8;color:#075a3c;font-size:11px;font-weight:700;vertical-align:middle}
+.main{margin-left:250px;padding:28px clamp(18px,3vw,36px);min-height:100vh}.page-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}.page-heading h1{font-size:24px;font-weight:600;margin:0 0 4px}.page-heading p{color:#6b7b72;margin:0;font-size:14px}
+.report-card{border:1px solid #e3ebe7;border-radius:12px;box-shadow:none}.report-card .card-body{padding:16px}.calendar-report-layout{display:grid;grid-template-columns:minmax(300px,.8fr) minmax(0,1.2fr);gap:20px;align-items:start;margin-top:14px}.calendar-panel,.report-day-panel{min-width:0}.report-day-panel{border-left:1px solid #e4ece7;padding-left:20px}
+.calendar-month-nav{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:8px}.daily-report-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;margin-bottom:8px}.daily-report-heading .eyebrow{color:#738078;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.report-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;width:100%}.calendar-weekday{padding:5px 3px;text-align:center;font-size:10px;font-weight:600;color:#64748b}.calendar-day{min-height:34px;border:1px solid transparent;background:transparent;border-radius:6px;padding:4px 6px;text-align:center;color:#334155}.calendar-day:hover{border-color:#b7d6c6;background:#f1f7f3}.calendar-day.selected{background:#057b53;border-color:#057b53;color:#fff}.calendar-day.muted{color:#a0aaa5;background:#f8faf9}.calendar-day.today:not(.selected){box-shadow:inset 0 0 0 1px #057b53}.calendar-day-number{display:block;font-size:12px;font-weight:500;line-height:1}.calendar-day-count{display:inline-block;margin-top:2px;padding:0 4px;border-radius:999px;background:#dff0e7;color:#057b53;font-size:8px;line-height:1.2;font-weight:600}.calendar-day.selected .calendar-day-count{background:#ffffff33;color:#fff}
+.report-event{display:grid;grid-template-columns:68px minmax(130px,1fr) minmax(120px,1fr) minmax(100px,auto);gap:10px;padding:9px 12px;border-bottom:1px solid #edf1ef;align-items:center}.report-event:last-child{border-bottom:0}.report-event-time{color:#057b53;font-weight:600;white-space:nowrap}.report-event small{color:#6b7280}
+#dailyReportEvents{max-height:360px;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}#dailyReportEvents.scrollable{height:320px;overflow-y:scroll;scrollbar-gutter:stable}#dailyReportEvents.scrollable::-webkit-scrollbar{width:8px}#dailyReportEvents.scrollable::-webkit-scrollbar-track{background:#f1f5f2;border-radius:8px}#dailyReportEvents.scrollable::-webkit-scrollbar-thumb{background:#a7c6b4;border-radius:8px}#dailyReportEvents.scrollable::-webkit-scrollbar-thumb:hover{background:#6f9f82}
+.report-meta{font-size:12px;color:#738078;margin-top:12px}.loading-state{padding:28px;text-align:center;color:#738078}
+@media(max-width:900px){.calendar-report-layout{grid-template-columns:minmax(0,1fr);gap:16px}.report-day-panel{border-left:0;border-top:1px solid #e4ece7;padding:14px 0 0}}
+@media(max-width:760px){.sidebar{width:100%;height:auto;min-height:0;position:relative;padding:12px 16px}.sidebar-brand{flex-direction:row;text-align:left;justify-content:flex-start;gap:12px;margin:0 0 8px}.sidebar-brand img{width:42px;height:42px;margin:0}.sidebar a{display:inline-block;margin:2px;padding:9px 12px}.main{margin:0;padding:20px 14px}.page-heading{flex-direction:column}.report-calendar{gap:2px}.calendar-weekday{padding:4px 1px;font-size:9px}.calendar-day{min-height:30px;padding:3px;border-radius:5px}.calendar-day-count{padding:0 3px;font-size:7px;margin-top:1px}.report-event{grid-template-columns:1fr 1fr;gap:4px 12px}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-brand"><img src="logonew.png" alt="Gordon College"><p>Gordon College<br>Inventory and Property Management</p></div>
+  <a href="admin.html">Dashboard</a>
+  <a href="stock-change.html" class="active">Stock Change Report</a>
+  <a href="item.html">Items</a>
+  <a href="user.html">Users</a>
+  <a href="restock.html">Restock Alerts <span class="sidebar-alert-count" data-restock-count aria-label="0 restock alerts">0</span></a>
+  <a href="borrow-requests.html">Item Borrow Request <span class="sidebar-alert-count" data-borrow-request-count aria-label="0 pending borrow requests">0</span></a>
+  <button onclick="logout()" class="btn btn-light mt-3">Logout</button>
+</aside>
+<main class="main">
+  <header class="page-heading">
+    <div><h1>Stock Change Report</h1><p>Browse inventory updates and borrowings by date.</p></div>
+    <button id="exportReport" class="btn btn-success" type="button" disabled>Export to Excel</button>
+  </header>
+  <section class="card report-card"><div class="card-body">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div><h5 class="mb-1">Stock Change Calendar</h5><small class="text-muted">Select a date to see that day’s borrowings and inventory updates.</small></div>
+      <span id="reportLoadStatus" class="small text-muted" role="status">Loading recent updates…</span>
+    </div>
+    <div class="calendar-report-layout">
+      <div class="calendar-panel">
+        <div class="calendar-month-nav"><button class="btn btn-outline-success btn-sm" id="previousMonth" aria-label="Previous month">‹</button><strong id="calendarMonthLabel" class="text-nowrap"></strong><button class="btn btn-outline-success btn-sm" id="nextMonth" aria-label="Next month">›</button><button class="btn btn-light btn-sm" id="todayButton">Today</button></div>
+        <div class="report-calendar" id="reportCalendar" aria-label="Stock report calendar"></div>
+      </div>
+      <section class="report-day-panel" aria-label="Selected day report">
+        <div class="daily-report-heading"><div><span class="eyebrow">Daily report</span><h6 class="mb-0" id="selectedReportDate"></h6></div><span class="small text-muted text-nowrap" id="selectedReportCount"></span></div>
+        <div class="border rounded-3 bg-white" id="dailyReportEvents"><div class="loading-state">Loading updates…</div></div>
+      </section>
+    </div>
+    <p class="report-meta mb-0">The spreadsheet export includes the latest 1,000 recorded updates.</p>
+  </div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script type="module">
+import { db, auth, isAdminEmail } from "./firebase-config.js";
+import { collection, onSnapshot, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+let reportEvents = [];
+let selectedDate = new Date();
+let viewMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
+const $ = id => document.getElementById(id);
+const dateValue = stamp => stamp?.toDate ? stamp.toDate() : stamp?.seconds ? new Date(stamp.seconds * 1000) : stamp instanceof Date ? stamp : null;
+window.logout = async () => { await signOut(auth); location.href = "index.html"; };
+
+onAuthStateChanged(auth, user => {
+  if (!user) { location.href = "index.html"; return; }
+  if (!isAdminEmail(user.email)) { location.href = "personnel.html"; return; }
+  onSnapshot(query(collection(db, "transactions"), orderBy("createdAt", "desc"), limit(1000)), snapshot => {
+    reportEvents = snapshot.docs.map(item => ({ id: item.id, ...item.data() })).filter(event => dateValue(event.createdAt));
+    $("reportLoadStatus").textContent = `${reportEvents.length} recent update${reportEvents.length === 1 ? "" : "s"}`;
+    $("exportReport").disabled = false;
+    renderCalendar();
+  }, error => {
+    console.error("Could not load stock change report:", error);
+    $("reportLoadStatus").textContent = "Could not load updates";
+    $("dailyReportEvents").innerHTML = '<div class="loading-state">Could not load stock updates. Check Firestore access.</div>';
+  });
+});
+
+function dateKey(date) { return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`; }
+function renderCalendar() {
+  const calendar = $("reportCalendar"); calendar.replaceChildren();
+  $("calendarMonthLabel").textContent = viewMonth.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].forEach(day => { const el = document.createElement("div"); el.className = "calendar-weekday"; el.textContent = day; calendar.appendChild(el); });
+  const counts = new Map();
+  reportEvents.forEach(event => { const date = dateValue(event.createdAt); if (date) { const key = dateKey(date); counts.set(key, (counts.get(key) || 0) + 1); } });
+  const firstDay = new Date(viewMonth.getFullYear(), viewMonth.getMonth(), 1);
+  const gridStart = new Date(firstDay); gridStart.setDate(1 - firstDay.getDay());
+  const daysInMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth()+1, 0).getDate();
+  const weekCount = Math.ceil((firstDay.getDay() + daysInMonth) / 7);
+  const todayKey = dateKey(new Date());
+  for (let i = 0; i < weekCount * 7; i++) {
+    const date = new Date(gridStart); date.setDate(gridStart.getDate() + i);
+    const key = dateKey(date), count = counts.get(key) || 0;
+    const button = document.createElement("button"); button.type = "button"; button.className = "calendar-day";
+    if (date.getMonth() !== viewMonth.getMonth()) button.classList.add("muted");
+    if (key === dateKey(selectedDate)) button.classList.add("selected");
+    if (key === todayKey) button.classList.add("today");
+    button.setAttribute("aria-label", `${date.toLocaleDateString()}${count ? `, ${count} updates` : ""}`);
+    const number = document.createElement("span"); number.className = "calendar-day-number"; number.textContent = date.getDate(); button.appendChild(number);
+    if (count) { const badge = document.createElement("span"); badge.className = "calendar-day-count"; badge.textContent = count > 9 ? "9+" : String(count); badge.title = `${count} update${count === 1 ? "" : "s"}`; button.appendChild(badge); }
+    button.addEventListener("click", () => { selectedDate = new Date(date.getFullYear(), date.getMonth(), date.getDate()); viewMonth = new Date(date.getFullYear(), date.getMonth(), 1); renderCalendar(); });
+    calendar.appendChild(button);
+  }
+  renderDailyReport();
+}
+function eventsForSelectedDate() {
+  const key = dateKey(selectedDate);
+  return reportEvents.filter(event => { const date = dateValue(event.createdAt); return date && dateKey(date) === key; }).sort((a,b) => dateValue(a.createdAt) - dateValue(b.createdAt));
+}
+function eventLabel(event) { return event.type === "borrow" ? "Borrowed" : event.type === "item-created" ? "Item added" : event.type === "item-deleted" ? "Item deleted" : "Stock updated"; }
+function renderDailyReport() {
+  const daily = eventsForSelectedDate();
+  $("selectedReportDate").textContent = selectedDate.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  $("selectedReportCount").textContent = `${daily.length} update${daily.length === 1 ? "" : "s"}${daily.length > 6 ? " · scroll for more" : ""}`;
+  const container = $("dailyReportEvents"); container.replaceChildren(); container.classList.toggle("scrollable", daily.length > 6);
+  if (!daily.length) { const empty = document.createElement("div"); empty.className = "p-4 text-center text-muted"; empty.textContent = "No borrowing or stock updates recorded for this day."; container.appendChild(empty); return; }
+  daily.forEach(event => {
+    const row = document.createElement("div"); row.className = "report-event";
+    const date = dateValue(event.createdAt);
+    const time = document.createElement("div"); time.className = "report-event-time"; time.textContent = date ? date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "—";
+    const item = document.createElement("div"); const itemName = document.createElement("strong"); itemName.textContent = event.itemName || "Inventory item"; const type = document.createElement("small"); type.className = "d-block"; type.textContent = eventLabel(event); item.append(itemName, type);
+    const person = document.createElement("div"); const personName = document.createElement("strong"); personName.textContent = event.type === "borrow" ? (event.borrowerName || event.borrowerEmail || "Beneficiary") : (event.changedBy || "Admin"); const role = document.createElement("small"); role.className = "d-block"; role.textContent = event.type === "borrow" ? "Borrowed by" : "Updated by"; person.append(personName, role);
+    const quantity = document.createElement("div"); quantity.className = "text-sm-end"; quantity.textContent = event.type === "borrow" ? `−${Math.abs(Number(event.change)||1)} · ${event.quantityAfter ?? "—"} left` : `${Number(event.change)>0?"+":""}${event.change ?? 0} · ${event.quantityAfter ?? "—"} left`;
+    row.append(time, item, person, quantity); container.appendChild(row);
+  });
+}
+function shiftCalendarMonth(offset) {
+  const targetMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + offset, 1);
+  const day = Math.min(selectedDate.getDate(), new Date(targetMonth.getFullYear(), targetMonth.getMonth()+1, 0).getDate());
+  viewMonth = targetMonth; selectedDate = new Date(targetMonth.getFullYear(), targetMonth.getMonth(), day); renderCalendar();
+}
+$("previousMonth").addEventListener("click", () => shiftCalendarMonth(-1));
+$("nextMonth").addEventListener("click", () => shiftCalendarMonth(1));
+$("todayButton").addEventListener("click", () => { selectedDate = new Date(); viewMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1); renderCalendar(); });
+$("exportReport").addEventListener("click", () => {
+  const XLSXLib = window.XLSX;
+  if (!XLSXLib) { alert("Spreadsheet export could not load. Refresh the page and try again."); return; }
+  const rows = reportEvents.map(event => {
+    const date = dateValue(event.createdAt);
+    return {
+      "Date": date ? dateKey(date) : "",
+      "Time": date ? date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }) : "",
+      "Activity": eventLabel(event),
+      "Item": event.itemName || "Inventory item",
+      "Category": event.category || "",
+      "Borrowed by": event.type === "borrow" ? (event.borrowerName || "") : "",
+      "Borrower email": event.type === "borrow" ? (event.borrowerEmail || "") : "",
+      "Updated by": event.type === "borrow" ? (event.approvedBy || "") : (event.changedBy || ""),
+      "Stock change": Number.isFinite(Number(event.change)) ? Number(event.change) : "",
+      "Quantity after": Number.isFinite(Number(event.quantityAfter)) ? Number(event.quantityAfter) : "",
+      "Transaction ID": event.id
+    };
+  });
+  const worksheet = XLSXLib.utils.json_to_sheet(rows, { header: ["Date","Time","Activity","Item","Category","Borrowed by","Borrower email","Updated by","Stock change","Quantity after","Transaction ID"] });
+  worksheet["!cols"] = [{wch:14},{wch:13},{wch:18},{wch:28},{wch:24},{wch:24},{wch:34},{wch:34},{wch:14},{wch:16},{wch:30}];
+  if (worksheet["!ref"]) worksheet["!autofilter"] = { ref: worksheet["!ref"] };
+  const workbook = XLSXLib.utils.book_new(); XLSXLib.utils.book_append_sheet(workbook, worksheet, "Stock Change Report");
+  workbook.Props = { Title: "Gordon College Stock Change Report", Subject: "Inventory updates and borrowings", Author: "Gordon College Inventory System" };
+  XLSXLib.writeFile(workbook, `stock-change-report-${dateKey(new Date())}.xlsx`);
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="admin-sidebar.js"></script>
+</body>
+</html>

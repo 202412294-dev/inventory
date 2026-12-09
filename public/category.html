@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventory Category</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+* { box-sizing:border-box; }
+body { background-color: #f4f6f9; font-family: 'Poppins', sans-serif; }
+
+/* SIDEBAR */
+.sidebar {
+  box-sizing:border-box;
+  width:250px;
+  height: 100vh;
+  min-height:100vh;
+  background: #057b53;
+  color: #fff;
+  position: fixed;
+  inset:0 auto 0 0;
+  padding:24px 18px;
+  overflow-y:auto;
+  z-index:1000;
+}
+.sidebar-brand { display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:24px; }
+.sidebar-brand img { width:64px; height:64px; object-fit:contain; margin-bottom:12px; }
+.sidebar-brand p { font-size:12px; line-height:1.5; margin:0; }
+.sidebar a { display:block; color:#fff; text-decoration:none; margin:8px 0; padding:12px 14px; border-radius:8px; font-size:14px; }
+.sidebar a:hover, .sidebar a.active { background:rgba(255,255,255,.2); }
+.sidebar-alert-count { display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; margin-left:6px; padding:0 6px; border-radius:999px; background:#e1f1e8; color:#075a3c; font-size:11px; font-weight:700; vertical-align:middle; }
+
+/* MAIN */
+.main { margin-left:250px; padding:28px clamp(18px,3vw,36px); min-height:100vh; }
+.header { font-size: 22px; font-weight: 600; margin-bottom: 20px; }
+
+/* STATUS COLORS */
+.status-in { color: green; font-weight: 600; }
+.status-low { color: orange; font-weight: 600; }
+.status-out { color: red; font-weight: 600; }
+
+/* TABLE */
+.card-header { background-color: #057b53; color: white; }
+.table td, .table th { vertical-align: middle; }
+@media(max-width:760px) {
+  .sidebar { width:100%; height:auto; min-height:0; position:relative; padding:12px 16px; }
+  .sidebar-brand { flex-direction:row; text-align:left; justify-content:flex-start; gap:12px; margin:0 0 8px; }
+  .sidebar-brand img { width:42px; height:42px; margin:0; }
+  .sidebar a { display:inline-block; margin:2px; padding:9px 12px; }
+  .sidebar button { margin:2px !important; }
+  .main { margin:0; padding:20px 14px; }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-brand"><img src="logonew.png" alt="Gordon College"><p>Gordon College<br>Inventory and Property Management</p></div>
+  <a href="admin.html">Dashboard</a>
+  <a href="stock-change.html">Stock Change Report</a>
+  <a href="item.html" class="active">Items</a>
+  <a href="user.html">Users</a>
+  <a href="restock.html">Restock Alerts <span class="sidebar-alert-count" data-restock-count aria-label="0 restock alerts">0</span></a>
+  <a href="borrow-requests.html">Item Borrow Request <span class="sidebar-alert-count" data-borrow-request-count aria-label="0 pending borrow requests">0</span></a>
+
+  <button onclick="logout()" class="btn btn-light mt-3">Logout</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="header" id="category-title">Category</div>
+
+  <div class="mb-3">
+    <button class="btn btn-success" id="addItemBtn">Add Item</button>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Items List</div>
+
+    <div class="card-body p-0">
+      <table class="table mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Item Name</th>
+            <th>Item ID</th>
+            <th>Quantity</th>
+            <th>Reorder Level</th>
+            <th>Priority</th>
+            <th>Updated</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="items-table"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ADD ITEM MODAL -->
+<div class="modal fade" id="itemModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalTitle">Add Item</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="itemForm">
+          <div class="mb-3">
+            <label class="form-label">Item Name</label>
+            <input type="text" id="modalItemName" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Quantity</label>
+            <input type="number" id="modalItemQty" class="form-control" min="0" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Reorder Level</label>
+            <input type="number" id="modalReorderLevel" class="form-control" min="0" step="1" required>
+            <small class="text-muted">Show a low-stock alert when quantity reaches this number.</small>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Restock Priority</label>
+            <select id="modalPriority" class="form-select" required>
+              <option value="1">Level 1 · Essential</option>
+              <option value="2">Level 2 · Second priority</option>
+              <option value="3">Level 3 · Third priority</option>
+            </select>
+            <small class="text-muted">Use Level 1 for items that should always be available.</small>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Status</label>
+            <select id="modalItemStatus" class="form-select" required>
+              <option>IN STOCK</option>
+              <option>LOW STOCK</option>
+              <option>NOT AVAILABLE</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-success" id="modalSubmitBtn">Save</button>
+          <button type="button" class="btn btn-danger" id="deleteItemBtn" style="display:none;">Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { db, auth } from "./firebase-config.js";
+import { collection, query, where, getDocs, getDoc, doc, updateDoc, addDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+// AUTH CHECK
+let currentUser = null;
+onAuthStateChanged(auth, (user) => { if (!user) window.location.href = "index.html"; else currentUser = user; });
+
+// LOGOUT
+window.logout = async () => { await signOut(auth); window.location.href = "index.html"; };
+
+// CATEGORY
+const urlParams = new URLSearchParams(window.location.search);
+const categoryName = (urlParams.get("category") || "Batteries").trim();
+document.getElementById("category-title").innerText = categoryName;
+
+// DEBUG: Log the category name
+console.log("Category parameter:", categoryName);
+console.log("URL search:", window.location.search);
+
+// STATUS CLASS HELPER
+function getStatusClass(status) {
+  if (status === "IN STOCK") return "status-in";
+  if (status === "LOW STOCK") return "status-low";
+  return "status-out";
+}
+
+function formatItemId(itemNumber) {
+  return `ITM-${itemNumber}`;
+}
+
+// AUTOMATIC STATUS CALCULATION BASED ON QUANTITY
+function calculateAutoStatus(quantity, reorderLevel = 10) {
+  if (quantity === 0) return "NOT AVAILABLE";
+  if (quantity <= Number(reorderLevel)) return "LOW STOCK";
+  return "IN STOCK";
+}
+
+// LOAD ITEMS
+async function loadItems() {
+  const table = document.getElementById("items-table");
+  table.innerHTML = "";
+
+  console.log("Querying for category:", categoryName);
+  const categoryFilter = categoryName === "Writing" ? where("category", "in", ["Writing", "Writing Materials"]) : where("category", "==", categoryName);
+  const q = query(collection(db, "items"), categoryFilter);
+  const snapshot = await getDocs(q);
+  
+  console.log("Found", snapshot.size, "items for category:", categoryName);
+
+  let itemNumber = 1;
+  snapshot.forEach((docSnap) => {
+    const data = docSnap.data();
+    const currentQty = data.quantity;
+    const displayItemId = formatItemId(itemNumber++);
+    const currentReorderLevel = Number.isInteger(Number(data.reorderLevel)) && Number(data.reorderLevel) >= 0 ? Number(data.reorderLevel) : 10;
+    const currentPriority = data.priorityConfigured && [1,2,3].includes(Number(data.priorityLevel)) ? Number(data.priorityLevel) : [1,2].includes(Number(data.priorityLevel)) ? Number(data.priorityLevel) : 2;
+    // Auto-calculate status based on quantity
+    const autoStatus = calculateAutoStatus(currentQty, currentReorderLevel);
+    const currentStatus = autoStatus;
+
+    const tr = document.createElement("tr");
+
+    tr.innerHTML = `
+      <td>${data.name}</td>
+      <td>${displayItemId}</td>
+      <td><input type="number" class="form-control qty" value="${currentQty}" min="0"></td>
+      <td>${currentReorderLevel}</td>
+      <td>Level ${currentPriority}</td>
+      <td>${data.updatedAt ? new Date(data.updatedAt.seconds * 1000).toLocaleString() : "-"}</td>
+      <td>
+        <select class="form-select status ${getStatusClass(currentStatus)}">
+          <option ${currentStatus==="IN STOCK"?"selected":""}>IN STOCK</option>
+          <option ${currentStatus==="LOW STOCK"?"selected":""}>LOW STOCK</option>
+          <option ${currentStatus==="NOT AVAILABLE"?"selected":""}>NOT AVAILABLE</option>
+        </select>
+      </td>
+      <td>
+        <button class="btn btn-success btn-sm saveBtn" disabled>Save</button>
+        <button class="btn btn-outline-success btn-sm editBtn">Edit</button>
+      </td>
+    `;
+
+    const qtyInput = tr.querySelector(".qty");
+    const statusSelect = tr.querySelector(".status");
+    const saveBtn = tr.querySelector(".saveBtn");
+    const editBtn = tr.querySelector(".editBtn");
+
+    function checkChanges() {
+      const changed = parseInt(qtyInput.value) !== currentQty || statusSelect.value !== currentStatus;
+      if (changed) {
+        saveBtn.disabled = false;
+        saveBtn.classList.replace("btn-secondary","btn-success");
+      } else {
+        saveBtn.disabled = true;
+        saveBtn.classList.replace("btn-success","btn-secondary");
+      }
+    }
+
+    qtyInput.addEventListener("input", () => {
+      // Auto-calculate status when quantity changes
+      const newQty = parseInt(qtyInput.value);
+      const autoStatus = calculateAutoStatus(newQty, currentReorderLevel);
+      statusSelect.value = autoStatus;
+      statusSelect.className = "form-select status " + getStatusClass(autoStatus);
+      checkChanges();
+    });
+    statusSelect.addEventListener("change", () => {
+      statusSelect.className = "form-select status " + getStatusClass(statusSelect.value);
+      checkChanges();
+    });
+
+    // SAVE
+    saveBtn.addEventListener("click", async () => {
+      const newQty = parseInt(qtyInput.value);
+      // Always use auto-calculated status based on quantity
+      const finalStatus = calculateAutoStatus(newQty, currentReorderLevel);
+      
+      await updateDoc(doc(db, "items", docSnap.id), {
+        quantity: newQty,
+        status: finalStatus,
+        updatedAt: serverTimestamp()
+      });
+      const quantityChange = newQty - currentQty;
+      if (quantityChange !== 0) await addDoc(collection(db, "transactions"), {
+        itemId: docSnap.id, itemName: data.name, category: data.category,
+        change: quantityChange, quantityAfter: newQty, type: "stock-adjustment",
+        changedBy: currentUser?.email || "Admin", createdAt: serverTimestamp()
+      });
+      alert("Updated successfully! Status auto-calculated based on quantity.");
+      loadItems();
+    });
+
+    // EDIT
+    editBtn.addEventListener("click", () => {
+      const modal = new bootstrap.Modal(document.getElementById("itemModal"));
+      document.getElementById("modalTitle").innerText = "Edit Item";
+      document.getElementById("modalItemName").value = data.name;
+      document.getElementById("modalItemQty").value = currentQty;
+      document.getElementById("modalReorderLevel").value = currentReorderLevel;
+      document.getElementById("modalPriority").value = String(currentPriority);
+      document.getElementById("modalItemStatus").value = currentStatus;
+      document.getElementById("modalSubmitBtn").dataset.docId = docSnap.id;
+      document.getElementById("deleteItemBtn").dataset.docId = docSnap.id;
+      document.getElementById("deleteItemBtn").style.display = "inline-block";
+      modal.show();
+    });
+
+    table.appendChild(tr);
+  });
+}
+
+loadItems();
+
+// ADD ITEM BUTTON
+const addItemBtn = document.getElementById("addItemBtn");
+addItemBtn.addEventListener("click", () => {
+  const modal = new bootstrap.Modal(document.getElementById("itemModal"));
+  document.getElementById("modalTitle").innerText = "Add Item";
+  document.getElementById("modalItemName").value = "";
+  document.getElementById("modalItemQty").value = 0;
+  document.getElementById("modalReorderLevel").value = 10;
+  document.getElementById("modalPriority").value = "2";
+  document.getElementById("modalItemStatus").value = "NOT AVAILABLE";
+  document.getElementById("modalSubmitBtn").dataset.docId = "";
+  document.getElementById("deleteItemBtn").style.display = "none";
+  modal.show();
+});
+
+// HANDLE MODAL FORM SUBMIT
+const itemForm = document.getElementById("itemForm");
+itemForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = document.getElementById("modalItemName").value.trim();
+  const qty = parseInt(document.getElementById("modalItemQty").value);
+  const reorderLevel = parseInt(document.getElementById("modalReorderLevel").value);
+  const priorityLevel = parseInt(document.getElementById("modalPriority").value);
+  if (!name || !Number.isInteger(qty) || qty < 0 || !Number.isInteger(reorderLevel) || reorderLevel < 0 || ![1,2,3].includes(priorityLevel)) return;
+  // Auto-calculate status based on quantity
+  const status = calculateAutoStatus(qty, reorderLevel);
+  const docId = document.getElementById("modalSubmitBtn").dataset.docId;
+
+  if(docId) {
+    const previousSnapshot = await getDoc(doc(db, "items", docId));
+    const previousItem = previousSnapshot.exists() ? previousSnapshot.data() : {};
+    // Update existing item
+    await updateDoc(doc(db, "items", docId), { name, quantity: qty, reorderLevel, priorityLevel, priorityConfigured: true, status, updatedAt: serverTimestamp() });
+    const quantityChange = qty - (Number(previousItem.quantity) || 0);
+    if (quantityChange !== 0) await addDoc(collection(db, "transactions"), {
+      itemId: docId, itemName: name, category: previousItem.category || categoryName,
+      change: quantityChange, quantityAfter: qty, type: "stock-adjustment",
+      changedBy: currentUser?.email || "Admin", createdAt: serverTimestamp()
+    });
+    alert("Item updated! Status auto-calculated based on quantity.");
+  } else {
+    // Add new item
+    const newItem = await addDoc(collection(db, "items"), { name, quantity: qty, reorderLevel, priorityLevel, priorityConfigured: true, status, category: categoryName, updatedAt: serverTimestamp() });
+    await addDoc(collection(db, "transactions"), {
+      itemId: newItem.id, itemName: name, category: categoryName, change: qty,
+      quantityAfter: qty, type: "item-created", changedBy: currentUser?.email || "Admin",
+      createdAt: serverTimestamp()
+    });
+    alert("Item added! Status auto-calculated based on quantity.");
+  }
+  bootstrap.Modal.getInstance(document.getElementById("itemModal")).hide();
+  loadItems();
+});
+
+// DELETE ITEM
+document.getElementById("deleteItemBtn").addEventListener("click", async () => {
+  const docId = document.getElementById("deleteItemBtn").dataset.docId;
+  if(confirm("Are you sure you want to delete this item?")) {
+    const previousSnapshot = await getDoc(doc(db, "items", docId));
+    const previousItem = previousSnapshot.exists() ? previousSnapshot.data() : {};
+    await deleteDoc(doc(db, "items", docId));
+    await addDoc(collection(db, "transactions"), {
+      itemId: docId, itemName: previousItem.name || "Deleted item", category: previousItem.category || categoryName,
+      change: -(Number(previousItem.quantity) || 0), quantityAfter: 0, type: "item-deleted",
+      changedBy: currentUser?.email || "Admin", createdAt: serverTimestamp()
+    });
+    alert("Item deleted!");
+    bootstrap.Modal.getInstance(document.getElementById("itemModal")).hide();
+    loadItems();
+  }
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="admin-sidebar.js"></script>
+
+</body>
+</html>
