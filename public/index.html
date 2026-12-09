@@ -23,14 +23,16 @@ body { min-height:100vh; background:linear-gradient(135deg,#1e3c72,#057b53); dis
 .toggle-link:hover { color:#034b34; text-decoration:underline; }
 .terms-group { display:flex; align-items:flex-start; gap:8px; margin:5px 0 15px; text-align:left; font-size:12px; color:#555; line-height:1.4; }
 .terms-group input { margin-top:3px; accent-color:#057b53; }
-.terms-link { color:#057b53; cursor:pointer; text-decoration:none; font-weight:600; }
+.terms-link { border:0; padding:0; background:transparent; color:#057b53; cursor:pointer; text-decoration:none; font:inherit; font-weight:600; }
 .terms-link:hover { text-decoration:underline; }
 .modal-overlay { display:none; position:fixed; inset:0; background:rgba(9,30,22,.55); justify-content:center; align-items:center; padding:20px; z-index:10; }
 .modal-overlay.show { display:flex; }
-.terms-modal { width:min(420px,100%); background:#fff; border-radius:14px; padding:24px; text-align:left; box-shadow:0 10px 30px rgba(0,0,0,.25); animation:card-enter .25s ease-out both; }
+.terms-modal { width:min(560px,100%); max-height:min(82vh,760px); overflow-y:auto; background:#fff; border-radius:14px; padding:24px; text-align:left; box-shadow:0 10px 30px rgba(0,0,0,.25); animation:card-enter .25s ease-out both; }
 .terms-modal h3 { color:#203a43; font-size:18px; margin-bottom:12px; }
-.terms-modal p,.terms-modal li { color:#555; font-size:13px; line-height:1.5; }
-.terms-modal ul { margin:10px 0 16px 18px; }
+.terms-modal p,.terms-modal li { color:#555; font-size:13px; line-height:1.6; }
+.terms-modal ul { margin:8px 0 14px 18px; }
+.terms-modal h4 { color:#203a43; font-size:14px; margin:16px 0 5px; }
+.terms-updated { color:#7b8490 !important; font-size:11px !important; margin-top:-6px; }
 .profile-name-input { width:100%; padding:11px 12px; margin:6px 0 14px; border:1px solid #d5ddd9; border-radius:8px; }
 .profile-name-input:focus { outline:none; border-color:#057b53; box-shadow:0 0 0 3px rgba(5,123,83,.14); }
 .modal-close { width:100%; padding:10px; border:0; border-radius:8px; background:#057b53; color:#fff; cursor:pointer; }
@@ -58,10 +60,10 @@ body { min-height:100vh; background:linear-gradient(135deg,#1e3c72,#057b53); dis
       <input type="password" id="password" placeholder="Enter your password" required>
     </div>
 
-    <label class="terms-group" id="termsGroup">
+    <div class="terms-group" id="termsGroup">
       <input type="checkbox" id="termsCheckbox" required>
-      <span>I agree to the <a class="terms-link" id="termsLink">Terms &amp; Conditions</a>.</span>
-    </label>
+      <span><label for="termsCheckbox">I agree to the</label> <button type="button" class="terms-link" id="termsLink">Terms &amp; Conditions</button>.</span>
+    </div>
 
     <button type="submit" class="login-btn" id="submitBtn">Login</button>
   </form>
@@ -77,13 +79,36 @@ body { min-height:100vh; background:linear-gradient(135deg,#1e3c72,#057b53); dis
 <div class="modal-overlay" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
   <div class="terms-modal">
     <h3 id="termsTitle">Terms &amp; Conditions</h3>
-    <p>By logging in, you agree to use the Gordon College Inventory and Property Management System responsibly.</p>
+    <p>These terms explain the rules for using the Gordon College Inventory and Property Management System. By signing in or creating an account, you agree to follow them and applicable school policies.</p>
+    <p class="terms-updated">For authorized Gordon College users</p>
+    <h4>1. Account eligibility and security</h4>
     <ul>
-      <li>Use only your authorized Gordon College account.</li>
-      <li>Keep your login credentials confidential.</li>
-      <li>Use inventory records for official school purposes only.</li>
-      <li>Do not alter, delete, or share records without authorization.</li>
+      <li>Use an active Gordon College account ending in <strong>@gordoncollege.edu.ph</strong>. The email must belong to you; do not register using a guessed, borrowed, or someone else's address.</li>
+      <li>Registration requests may need email verification and administrator approval before access is granted. Providing a school-domain address alone does not guarantee approval.</li>
+      <li>Enter your real, complete name and keep your password and verification links private. You are responsible for activity performed through your account.</li>
+      <li>Tell the system administrator if you suspect your account has been accessed by someone else. Do not share accounts or attempt to bypass role-based access.</li>
     </ul>
+    <h4>2. Borrowing and care of property</h4>
+    <ul>
+      <li>Submit accurate item and quantity requests. A request is not approved until an authorized administrator approves it.</li>
+      <li>Use borrowed property only for its approved school purpose, keep it secure, and return it on the agreed date and in the condition received, allowing for normal use.</li>
+      <li>Promptly report loss, damage, incorrect quantities, or a late return to the responsible administrator. Do not transfer borrowed items to another person without approval.</li>
+    </ul>
+    <h4>3. Inventory records and system use</h4>
+    <ul>
+      <li>Use the system for legitimate Gordon College inventory and school activities only.</li>
+      <li>Do not make unauthorized changes to item, stock, category, user, request, or report records. Do not misuse, disrupt, probe, or attempt to gain access to restricted functions.</li>
+      <li>System records, including borrowing requests and inventory changes, may be logged and reviewed by authorized administrators to manage property, investigate discrepancies, and maintain accountability.</li>
+      <li>Report errors in inventory or account information to an administrator instead of trying to conceal or correct a record you are not authorized to edit.</li>
+    </ul>
+    <h4>4. Access and availability</h4>
+    <ul>
+      <li>Access and available functions depend on your assigned role. Administrators may review, approve, decline, or correct records as part of their duties.</li>
+      <li>Access may be limited or suspended when an account is no longer authorized, these terms are violated, or the school needs to protect its users, records, or property.</li>
+      <li>Inventory information is maintained for operational tracking. If a record appears incorrect or the system is unavailable, contact the responsible administrator and follow the applicable school process.</li>
+    </ul>
+    <h4>5. Updates to these terms</h4>
+    <p>These terms may be updated when system procedures change. Continued use after updated terms are presented means you accept the revised terms. Questions or concerns should be directed to the system administrator.</p>
     <button type="button" class="modal-close" id="closeTermsBtn">Close</button>
   </div>
 </div>
@@ -101,6 +126,29 @@ body { min-height:100vh; background:linear-gradient(135deg,#1e3c72,#057b53); dis
     </form>
   </div>
 </div>
+
+<script>
+// Keep the terms dialog usable even if the Firebase module cannot load.
+window.inventoryAuthReady = false;
+const fallbackTermsModal = document.getElementById("termsModal");
+document.getElementById("termsLink").addEventListener("click", (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+  fallbackTermsModal.classList.add("show");
+});
+document.getElementById("closeTermsBtn").addEventListener("click", () => {
+  fallbackTermsModal.classList.remove("show");
+});
+fallbackTermsModal.addEventListener("click", (event) => {
+  if (event.target === fallbackTermsModal) fallbackTermsModal.classList.remove("show");
+});
+document.getElementById("authForm").addEventListener("submit", (event) => {
+  if (!window.inventoryAuthReady) {
+    event.preventDefault();
+    alert("Login services did not load, so your sign-in was not submitted. Check your internet connection, reload the page, and try again.");
+  }
+}, true);
+</script>
 
 <script type="module">
 import { auth, db, isAdminEmail } from "./firebase-config.js";
@@ -168,6 +216,7 @@ document.getElementById("cancelProfileBtn").addEventListener("click", () => {
 
 termsLink.addEventListener("click", (e) => {
   e.preventDefault();
+  e.stopPropagation();
   termsModal.classList.add("show");
 });
 
@@ -324,6 +373,8 @@ form.addEventListener("submit", async (e) => {
     alert("Error: " + error.message);
   }
 });
+
+window.inventoryAuthReady = true;
 </script>
 
 </body>
